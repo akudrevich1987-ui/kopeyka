@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Копейка — генератор иконок</title>
+<style>
+body{margin:0;min-height:100vh;background:#0A1210;color:#EAF6EE;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:28px}
+.wrap{max-width:760px;width:100%}
+h1{font-size:24px;margin:0 0 6px}
+p{color:#93AAA0;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:22px}
+.card{background:#101B17;border:1px solid rgba(200,245,66,.14);border-radius:18px;padding:16px;text-align:center}
+canvas{width:100%;height:auto;max-width:150px;border-radius:22%;display:block;margin:0 auto 10px}
+b{display:block;font-size:13px;margin-bottom:4px}
+small{color:#5F7A6F;font-size:11.5px;display:block;margin-bottom:10px;word-break:break-all}
+button{border:none;cursor:pointer;font:600 14px system-ui;padding:11px 18px;border-radius:12px;background:linear-gradient(135deg,#C8F542,#2EE6A8);color:#08130C;width:100%}
+button.ghost{background:#15231D;color:#EAF6EE;border:1px solid rgba(200,245,66,.2)}
+.big{padding:15px 22px;font-size:16px;margin-bottom:12px}
+.note{background:rgba(200,245,66,.05);border:1px dashed rgba(200,245,66,.3);border-radius:14px;padding:14px 16px;color:#93AAA0;font-size:13.5px}
+</style></head><body><div class="wrap">
+<h1>Иконки для «Копейки»</h1>
+<p>Нажмите «Скачать все иконки» и положите четыре PNG-файла в папку с приложением (рядом с index.html).</p>
+<button class="big" id="all">⬇ Скачать все иконки</button>
+<div class="grid" id="grid"></div>
+<div class="note">Если браузер спросит разрешение на несколько загрузок — разрешите. Файлы должны называться ровно так, как подписано под каждой иконкой.</div>
+</div>
+<script>
+const SIZES=[{n:'icon-192.png',s:192,pad:0},{n:'icon-512.png',s:512,pad:0},{n:'icon-maskable-512.png',s:512,pad:.18},{n:'apple-touch-icon.png',s:180,pad:0,flat:true}];
+function draw(cv,size,pad,flat){
+  const c=cv.getContext('2d');cv.width=cv.height=size;
+  const r=flat?0:size*.22;
+  c.fillStyle='#0A1210';
+  if(flat){c.fillRect(0,0,size,size)}else{c.beginPath();c.roundRect(0,0,size,size,r);c.fill()}
+  const inset=flat?0:size*(pad||0.055);
+  const g=c.createLinearGradient(inset,inset,size-inset,size-inset);
+  g.addColorStop(0,'#C8F542');g.addColorStop(.55,'#2EE6A8');g.addColorStop(1,'#4CC9F0');
+  c.fillStyle=g;
+  const w=size-inset*2;
+  if(flat){c.fillRect(inset,inset,w,w)}else{c.beginPath();c.roundRect(inset,inset,w,w,r*.8);c.fill()}
+  c.fillStyle='#08130C';c.textAlign='center';c.textBaseline='middle';
+  c.font='bold '+Math.round(size*(pad?0.44:0.58))+'px Arial, Helvetica, sans-serif';
+  c.fillText('₽',size/2,size/2+size*.035);
+}
+function save(cv,name){cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},'image/png')}
+const grid=document.getElementById('grid'),items=[];
+SIZES.forEach(cfg=>{
+  const card=document.createElement('div');card.className='card';
+  const cv=document.createElement('canvas');
+  card.innerHTML='<b>'+cfg.s+'×'+cfg.s+'</b><small>'+cfg.n+'</small>';
+  card.prepend(cv);
+  const btn=document.createElement('button');btn.className='ghost';btn.textContent='Скачать';
+  btn.onclick=()=>save(cv,cfg.n);card.appendChild(btn);
+  grid.appendChild(card);draw(cv,cfg.s,cfg.pad,cfg.flat);items.push({cv,cfg});
+});
+document.getElementById('all').onclick=()=>items.forEach((it,i)=>setTimeout(()=>save(it.cv,it.cfg.n),i*450));
+</script></body></html>

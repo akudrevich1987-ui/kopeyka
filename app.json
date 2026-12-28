@@ -1,0 +1,26 @@
+{
+  "name": "Копейка — личный бюджет",
+  "short_name": "Копейка",
+  "description": "Личный бюджет: операции, лимиты по категориям, кредиты и досрочные платежи, аналитика. Работает офлайн.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "kopeyka-budget",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0A1210",
+  "theme_color": "#0A1210",
+  "categories": ["finance", "productivity", "lifestyle"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Новая операция", "short_name": "Операция", "url": "./index.html?action=new", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Кредиты", "short_name": "Кредиты", "url": "./index.html#loans", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
