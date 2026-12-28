@@ -1,5 +1,5 @@
 /* Копейка — service worker. Меняйте CACHE при каждом обновлении файлов. */
-const CACHE = 'kopeyka-v5.0.0';
+const CACHE = 'kopeyka-v5.0.1';
 const SHELL = [
   './', './index.html', './styles.css', './app.js',
   './manifest.webmanifest', './icon.svg',
@@ -31,16 +31,14 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Навигация: сначала сеть (свежая версия), офлайн — кэш приложения
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
       try {
         const fresh = await fetch(req);
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', fresh.clone());
+        if (fresh && fresh.status === 200) cache.put('./index.html', fresh.clone());
         return fresh;
       } catch (e) {
-        const cache = await caches.open(CACHE);
         return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
       }
     })());
@@ -51,7 +49,6 @@ self.addEventListener('fetch', event => {
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !isFont) return;
 
-  // Статика: мгновенно из кэша + фоновое обновление
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(req);
@@ -59,6 +56,7 @@ self.addEventListener('fetch', event => {
       if (res && (res.status === 200 || res.type === 'opaque')) cache.put(req, res.clone());
       return res;
     }).catch(() => null);
-    return cached || (await network) || Response.error();
+    if (cached) { network.catch(() => {}); return cached; }
+    return (await network) || Response.error();
   })());
 });
